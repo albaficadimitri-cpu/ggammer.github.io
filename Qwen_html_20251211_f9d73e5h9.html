@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoMiner Tycoon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: #0f0f1b;
+      color: #00f5d4;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    #saldo { font-size: 24px; margin: 20px 0; }
+    #minar { 
+      padding: 15px 40px; 
+      font-size: 20px; 
+      background: #b16ce0; 
+      color: white; 
+      border: none; 
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    .mejora {
+      background: #1a1a2e;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      display: inline-block;
+      width: 250px;
+    }
+    button:disabled { opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+  <h1>⛏️ CryptoMiner Tycoon</h1>
+  <div id="saldo">0 Satoshis</div>
+
+  <button id="minar">MINAR</button>
+
+  <div id="tienda">
+    <div class="mejora">
+      <strong>Rig Básico</strong><br>
+      +1 Satoshi/segundo<br>
+      Costo: <span id="precio1">10</span> Satoshis<br>
+      <button onclick="comprar(0)">Comprar</button>
+    </div>
+    <div class="mejora">
+      <strong>Granja GPU</strong><br>
+      +5 Satoshis/segundo<br>
+      Costo: <span id="precio2">100</span> Satoshis<br>
+      <button onclick="comprar(1)">Comprar</button>
+    </div>
+    <div class="mejora">
+      <strong>Centro de Datos</strong><br>
+      +20 Satoshis/segundo<br>
+      Costo: <span id="precio3">1000</span> Satoshis<br>
+      <button onclick="comprar(2)">Comprar</button>
+    </div>
+  </div>
+
+  <br>
+  <button onclick="guardar()">💾 Guardar</button>
+  <button onclick="cargar()">📥 Cargar</button>
+  <button onclick="bonus()">🎁 Bonus Diario</button>
+
+  <script>
+    // Estado del juego
+    let satoshis = 0;
+    let porSegundo = 0;
+    const mejoras = [
+      { nivel: 0, costo: 10, ganancia: 1, comprado: false },
+      { nivel: 0, costo: 100, ganancia: 5, comprado: false },
+      { nivel: 0, costo: 1000, ganancia: 20, comprado: false }
+    ];
+
+    // Actualizar pantalla
+    function actualizar() {
+      document.getElementById('saldo').textContent = Math.floor(satoshis).toLocaleString() + " Satoshis";
+      // Actualizar botones de compra
+      for (let i = 0; i < mejoras.length; i++) {
+        const btn = document.querySelectorAll('.mejora button')[i];
+        btn.disabled = satoshis < mejoras[i].costo;
+        document.getElementById(`precio${i+1}`).textContent = mejoras[i].costo;
+      }
+    }
+
+    // Minar manualmente
+    document.getElementById('minar').addEventListener('click', () => {
+      satoshis += 1;
+      actualizar();
+    });
+
+    // Comprar mejora
+    function comprar(index) {
+      if (satoshis >= mejoras[index].costo) {
+        satoshis -= mejoras[index].costo;
+        porSegundo += mejoras[index].ganancia;
+        mejoras[index].comprado = true;
+        // Aumentar costo para próxima compra (opcional: duplicar)
+        mejoras[index].costo = Math.floor(mejoras[index].costo * 1.5);
+        actualizar();
+      }
+    }
+
+    // Ganancia pasiva
+    setInterval(() => {
+      satoshis += porSegundo;
+      actualizar();
+    }, 1000);
+
+    // Guardar y cargar
+    function guardar() {
+      const data = {
+        satoshis: satoshis,
+        porSegundo: porSegundo,
+        mejoras: mejoras
+      };
+      localStorage.setItem('cryptominerSave', JSON.stringify(data));
+      alert('¡Progreso guardado!');
+    }
+
+    function cargar() {
+      const data = JSON.parse(localStorage.getItem('cryptominerSave'));
+      if (data) {
+        satoshis = data.satoshis;
+        porSegundo = data.porSegundo;
+        mejoras.forEach((m, i) => {
+          if (data.mejoras[i]) {
+            mejoras[i] = data.mejoras[i];
+          }
+        });
+        actualizar();
+        alert('¡Progreso cargado!');
+      }
+    }
+
+    // Bonus diario (simulado)
+    function bonus() {
+      satoshis += 100;
+      actualizar();
+      alert('¡+100 Satoshis! (En versión real: anuncio recompensado)');
+    }
+
+    // Iniciar
+    actualizar();
+  </script>
+
+</body>
+</html>
